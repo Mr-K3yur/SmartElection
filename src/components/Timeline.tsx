@@ -1,21 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { genericElectionData } from '../utils/electionData';
 import './Timeline.css';
 
-const Timeline: React.FC = () => {
+const Timeline: React.FC = React.memo(() => {
   const [activeStep, setActiveStep] = useState(0);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     if (activeStep < genericElectionData.length - 1) {
       setActiveStep(prev => prev + 1);
     }
-  };
+  }, [activeStep]);
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     if (activeStep > 0) {
       setActiveStep(prev => prev - 1);
     }
-  };
+  }, [activeStep]);
 
   const currentStepData = genericElectionData[activeStep];
 
@@ -30,6 +30,7 @@ const Timeline: React.FC = () => {
             role="button"
             tabIndex={0}
             aria-label={`Go to step ${index + 1}: ${step.title}`}
+            aria-current={index === activeStep ? 'step' : undefined}
             onKeyDown={(e) => { if(e.key === 'Enter' || e.key === ' ') setActiveStep(index) }}
           >
             <span className="tooltip">{step.date}</span>
@@ -76,6 +77,6 @@ const Timeline: React.FC = () => {
       </div>
     </div>
   );
-};
+});
 
 export default Timeline;

@@ -11,26 +11,19 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    // In a real app with proper Firebase, we'd use onAuthStateChanged
-    // For this mock setup, we'll check if a user is currently "signed in"
-    // Since our mock auth object starts null but we simulate a login,
-    // we'll use a small timeout to simulate auth state resolution
-    const checkAuth = () => {
-        if (auth?.currentUser) {
-            setIsAuthenticated(true);
-        } else if (auth?.name === 'mock') {
-             // If mock is active and we want to let them in
-            setIsAuthenticated(true); 
-        } else {
-             // For testing purposes, we'll auto-authenticate after a delay 
-             // to allow the user to see the app without real credentials
-             setIsAuthenticated(true);
-        }
-        setLoading(false);
-    };
+    const unsubscribe = auth.onAuthStateChanged((user: any) => {
+      // Check if user exists or if there's a guest session
+      if (user) {
+        setIsAuthenticated(true);
+      } else if (sessionStorage.getItem('guestMode') === 'true') {
+        setIsAuthenticated(true);
+      } else {
+        setIsAuthenticated(false);
+      }
+      setLoading(false);
+    });
 
-    const timer = setTimeout(checkAuth, 500);
-    return () => clearTimeout(timer);
+    return () => unsubscribe();
   }, []);
 
   if (loading) {

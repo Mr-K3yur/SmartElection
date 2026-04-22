@@ -1,18 +1,32 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { signInWithGoogle } from '../services/firebase';
+import { useNavigate } from 'react-router-dom';
+import { signInWithGoogle, analytics } from '../services/firebase';
+import { logEvent } from 'firebase/analytics';
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
 
   const handleLogin = async () => {
     try {
+      sessionStorage.removeItem('guestMode');
       await signInWithGoogle();
+      if (analytics) {
+         try { logEvent(analytics, 'login_success'); } catch (e) { analytics.logEvent('login_success'); }
+      }
       console.log('Logged in successfully');
       navigate('/wizard');
     } catch (error) {
       console.error('Login failed', error);
     }
+  };
+
+  const handleExplore = (e: React.MouseEvent) => {
+    e.preventDefault();
+    sessionStorage.setItem('guestMode', 'true');
+    if (analytics) {
+       try { logEvent(analytics, 'explore_guest'); } catch (e) { analytics.logEvent('explore_guest'); }
+    }
+    navigate('/wizard');
   };
 
   return (
@@ -29,9 +43,9 @@ const Home: React.FC = () => {
           <button onClick={handleLogin} className="btn btn-primary" aria-label="Sign in to get started">
             Get Started (Sign In)
           </button>
-          <Link to="/wizard" className="btn btn-secondary" aria-label="Skip sign in and explore the wizard">
+          <button onClick={handleExplore} className="btn btn-secondary" aria-label="Skip sign in and explore the wizard">
             Explore Without Account
-          </Link>
+          </button>
         </div>
       </div>
       

@@ -9,19 +9,21 @@ const ElectionWizard = lazy(() => import('./pages/ElectionWizard'));
 const App: React.FC = () => {
   return (
     <Router>
-      <Suspense fallback={<div className="container flex justify-center items-center" style={{ height: '100vh' }}>Loading...</div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route 
-            path="/wizard" 
-            element={
-              <ProtectedRoute>
-                <ElectionWizard />
-              </ProtectedRoute>
-            } 
-          />
-        </Routes>
-      </Suspense>
+      <main>
+        <Suspense fallback={<div className="container flex justify-center items-center" style={{ height: '100vh' }}>Loading...</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route 
+              path="/wizard" 
+              element={
+                <ProtectedRoute>
+                  <ElectionWizard />
+                </ProtectedRoute>
+              } 
+            />
+          </Routes>
+        </Suspense>
+      </main>
     </Router>
   );
 };
